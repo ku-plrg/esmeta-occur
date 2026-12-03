@@ -4,6 +4,7 @@
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import os
 
@@ -30,6 +31,9 @@ SETTINGS = [
 ALARM_SIZE = (1.76, 1.05)
 PREC_SIZE = (3.41, 1.7)
 SAVE = dict(bbox_inches="tight", pad_inches=0.02)
+# common y-range of (a)-(f) (reviewer A): the largest count is 2,344 alarms
+# (Base); the lower bound is 1 because log(0) is undefined
+YMIN, YMAX = 1, 2500
 
 plt.rc("font", size=7)
 tp = pd.read_csv(TP, sep="\t")["tp"].values
@@ -49,14 +53,16 @@ def draw_alarm(name, out):
     alarms = df["# errors"].values
     fp = alarms - tp
     fig, ax = plt.subplots(figsize=ALARM_SIZE)
-    ax.fill_between(x, 0, tp, color=TP_COLOR, label="TP", step="mid")
-    ax.fill_between(x, tp, alarms, facecolor="white", edgecolor=FP_COLOR,
+    low = np.maximum(tp, YMIN)  # versions with no TP show no TP band
+    ax.fill_between(x, YMIN, low, color=TP_COLOR, label="TP", step="mid")
+    ax.fill_between(x, low, alarms, facecolor="white", edgecolor=FP_COLOR,
                     hatch="//////", linewidth=0.5, label="FP", step="mid")
     xaxis(ax)
-    ax.set_ylim(0, alarms.max() * 1.25)
-    ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(8, steps=[1, 2, 5, 10]))
-    ax.legend(ncol=2, loc="upper right", frameon=False, fontsize=6.5,
-              handlelength=1.5, columnspacing=0.8)
+    ax.set_yscale("log")
+    ax.set_ylim(YMIN, YMAX)
+    # white box so that the legend stays readable over the Base FP area
+    ax.legend(ncol=2, loc="upper right", frameon=True, framealpha=1,
+              edgecolor="none", fontsize=6.5, handlelength=1.5, columnspacing=0.8)
     os.makedirs(os.path.join(OUT, "alarm"), exist_ok=True)
     fig.savefig(os.path.join(OUT, "alarm", out + ".pdf"), **SAVE)
     plt.close(fig)
