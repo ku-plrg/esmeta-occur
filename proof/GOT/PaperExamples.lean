@@ -5,7 +5,7 @@ set_option linter.unusedVariables false
 /-!
 # Soundness checks for the paper examples
 
-This file turns the representative examples from Sections 2 and 4 of the paper
+This file turns the representative examples from Sections 2 and 3 of the paper
 into small, automatically checked Lean theorems.  The equations show that the
 analysis computes the result described in the paper; the accompanying semantic
 theorems show that the result is sound with respect to `gammaTy` or `FrameOK`.
@@ -36,7 +36,7 @@ theorem typeCheck_analysis_sound
       AbsValOK η m.heap m.env av v := by
   exact evalAbs_sound η h₀ m Γ (.typeCheck e τ) v hΓ heval
 
-/-! ## Refining two aliases that share a symbol (Section 4.1) -/
+/-! ## Refining two aliases that share a symbol (Section 3.2.2) -/
 
 theorem sharedSymbol_refinement_sound
     (η : SymValuation) (h : Heap) (ρ : Env) (vx vy : Value)
@@ -51,7 +51,7 @@ theorem sharedSymbol_refinement_sound
       (upperTy_sound η h ρ (.symTy 0 .num)
         (.record [("f", .sym 0)]) vy hy hψ)
 
-/-! ## Chained guard refinement (Section 4.1) -/
+/-! ## Chained guard refinement (Section 3.3.3) -/
 
 def paperChainedGuard : Guard
   | .num => .varTy "y" .str
@@ -75,7 +75,7 @@ theorem chainedGuard_refinement_sound
     FrameOK η h₀ m (refineProp paperChainedΓ (.varTy "x" .num)) := by
   exact refineProp_sound η h₀ m paperChainedΓ (.varTy "x" .num) hΓ hx
 
-/-! ## Inter-procedural guard instantiation (Section 4.2) -/
+/-! ## Inter-procedural guard instantiation (Section 3.3.2) -/
 
 def paperCalleeGuard : Guard
   | .lit (.bool true) => .symTy 0 (.record [])
@@ -123,7 +123,7 @@ theorem instantiatedGuard_sound
   · exact hav
   · exact hcaller
 
-/-! ## Effect-based weakening after a field update (Section 4.2) -/
+/-! ## Effect-based weakening after a field update (Section 3.3.4) -/
 
 def paperMutationΓ : TypingResult :=
   { env := fun _ => none

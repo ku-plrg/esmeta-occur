@@ -2,7 +2,7 @@
 
 This directory mechanizes the concrete semantics, the extended type analysis
 (Section 3 of the paper), and its soundness proof (Section 3.4) in Lean 4.
-`tech-report.pdf` at the top of the artifact describes the definitions and the
+`report.pdf` at the top of the artifact describes the definitions and the
 proof structure in detail; its Section 1.4 is the prose counterpart of this
 directory.
 

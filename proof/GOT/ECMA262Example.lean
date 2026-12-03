@@ -16,6 +16,9 @@ the implication from a true `shouldFlatten` result to the Object type of
 The labels correspond to the specification excerpt as follows: label 0 is the
 assignment from `IsArray(element)`, label 1 is the `shouldFlatten` branch, and
 label 2 is the entry to the safe `LengthOfArrayLike(element)` path.
+
+The Object type of `element` at label 2 is derived from the analysis result
+`thenΓ` with `var_type_sound` (`then_branch_element_is_object`).
 -/
 
 namespace GOT.ECMA262Example
@@ -196,14 +199,43 @@ theorem then_state_covered :
   exact soundness ecmaProgram ecmaAnalysis ecmaProgram_wf ecmaAnalysis_valid
     initialState initial_covers thenState then_reachable
 
+theorem sub_tt : Subty (.lit (.bool true)) (.lit (.bool true)) := fun _ _ h => h
+
+theorem nsub_nt : ¬ Subty (.lit (.bool true)) tyNonTrue := by
+  intro h
+  have := h (fun _ => none) (.prim (.bool true)) rfl
+  simp [gammaTy, tyNonTrue] at this
+
+theorem nsub_obj : ¬ Subty (.lit (.bool true)) objectTy := by
+  intro h
+  have := h (fun _ => none) (.prim (.bool true)) rfl
+  simp [gammaTy, objectTy] at this
+
+/-- In the analysis result of the then branch, the symbol of `element` is
+bounded by Object. -/
+theorem then_upper_object : Subty (upperTy thenΓ.ψ (.sym 0)) objectTy := by
+  intro h v hv
+  simp [thenΓ, refineOp, afterAssignΓ, evalAbs, entryΓ, updateX, updFn, bindG, weakenXGuard,
+    checkGuard, tyTrue, inferPsi, symDerive, weakenX, guardLookup, analysisTargets,
+    refineProp, refinePropAux, sub_tt, nsub_nt, nsub_obj, upperTy, symBound, gammaTy] at hv
+  exact hv
+
+theorem then_element_entry : ∃ G, thenΓ.env "element" = some (.sym 0, G) := by
+  simp [thenΓ, refineOp, afterAssignΓ, evalAbs, entryΓ, updateX, updFn, bindG, weakenXGuard,
+    checkGuard, tyTrue, inferPsi, symDerive, weakenX, guardLookup, analysisTargets,
+    refineProp, refinePropAux, sub_tt, nsub_nt, nsub_obj, upperTy, symBound]
+
+/-- The Object type of `element` in the then branch, derived from the analysis
+result `thenΓ` with `var_type_sound`. -/
 theorem then_branch_element_is_object :
     gammaTy objectTy thenState.mem.heap (.addr 0) := by
-  rcases PaperExamples.typeCheck_true_sound initialMemory
-      (.var "element") objectTy rfl with ⟨v, heval, hobject⟩
-  change initialEnv "element" = some v at heval
-  have hv : v = .addr 0 := by simpa [initialEnv] using heval.symm
-  subst v
-  exact hobject
+  obtain ⟨G, hG⟩ := then_element_entry
+  have h := var_type_sound ecmaProgram ecmaAnalysis ecmaProgram_wf ecmaAnalysis_valid
+    initialState thenState initial_covers then_reachable "element" (.addr 0) (.sym 0, G)
+    (by show updFn initialEnv "shouldFlatten" (some (.prim (.bool true))) "element" = _
+        simp [updFn, initialEnv])
+    (by show thenΓ.env "element" = _; exact hG)
+  exact then_upper_object _ _ h
 
 theorem simplified_ecma_example_sound :
     Reach ecmaProgram initialState thenState ∧
