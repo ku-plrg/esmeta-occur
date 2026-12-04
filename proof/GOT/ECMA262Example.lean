@@ -3,7 +3,7 @@ import GOT.PaperExamples
 set_option linter.unusedVariables false
 
 /-!
-# A small executable model of the paper's ECMA-262 example
+# A small model of the paper's ECMA-262 example
 
 The program below inlines the relevant result of `IsArray` into the excerpt of
 `FlattenIntoArray`: it computes `shouldFlatten` by dynamically checking whether
