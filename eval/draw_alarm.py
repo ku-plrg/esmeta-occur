@@ -29,7 +29,7 @@ SETTINGS = [
 # Figure sizes match the printed sizes in the paper (text width 5.5 in):
 # (a)-(f) at .32 of the text width and (g) at .62 of the text width.
 ALARM_SIZE = (1.76, 1.05)
-PREC_SIZE = (3.41, 1.7)
+PREC_SIZE = (3.41, 1.4)
 SAVE = dict(bbox_inches="tight", pad_inches=0.02)
 # common y-range of (a)-(f) (reviewer A): the largest count is 2,344 alarms
 # (Base); the lower bound is 1 because log(0) is undefined
