@@ -16,6 +16,15 @@ enum AstTy extends TyElem with Lattice[AstTy] {
   /** a detailed ast type with its type name and right-hand side index */
   case Detail(name: String, idx: Int)
 
+  /** hash code that does not change between runs. The singleton cases of an
+    * enum otherwise use the identity hash code, which makes the iteration order
+    * of hash sets and maps of types differ from run to run
+    */
+  override def hashCode: Int = this match
+    case Top               => 0x41737430
+    case Simple(set)       => 31 * set.hashCode + 0x41737431
+    case Detail(name, idx) => 31 * (31 * name.hashCode + idx) + 0x41737432
+
   import AstTy.*
 
   /** top check */

@@ -14,6 +14,15 @@ enum RecordTy extends TyElem with Lattice[RecordTy] {
 
   import ManualInfo.tyModel
   import tyModel.*
+
+  /** hash code that does not change between runs. The singleton cases of an
+    * enum otherwise use the identity hash code, which makes the iteration order
+    * of hash sets and maps of types differ from run to run
+    */
+  override def hashCode: Int = this match
+    case Top       => 0x52656330
+    case Elem(map) => 31 * map.hashCode + 0x52656331
+
   import RecordTy.*
 
   /** top check */

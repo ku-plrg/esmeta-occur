@@ -10,6 +10,16 @@ enum MapTy extends TyElem with Lattice[MapTy] {
   case Elem(key: ValueTy, value: ValueTy)
   case Bot
 
+  /** hash code that does not change between runs. The singleton cases of an
+    * enum otherwise use the identity hash code, which makes the iteration order
+    * of hash sets and maps of types differ from run to run
+    */
+  override def hashCode: Int = this match
+    case Top => 0x4d617030
+    case Bot => 0x4d617031
+    case Elem(key, value) =>
+      31 * (31 * key.hashCode + value.hashCode) + 0x4d617032
+
   import MapTy.*
 
   /** top check */
