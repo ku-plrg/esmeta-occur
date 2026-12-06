@@ -91,5 +91,6 @@ types `#t` and `#f`.
 | `GOT/Model.lean` | concretization of the extended domain and valid analysis results |
 | `GOT/Soundness/*.lean` | lemmas and the soundness theorem |
 | `GOT/PaperExamples.lean`, `GOT/ECMA262Example.lean` | examples from the paper |
+| `GOT/ECMA262ExampleFull.lean` | the example of Figures 1 and 2 with `IsArray` as a separate function, completion records, and `?` |
 | `GOTTests.lean` | definitional tests |
 | `CheckAxioms.lean` | prints the axioms of the main theorems |

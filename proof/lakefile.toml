@@ -11,6 +11,7 @@ roots = [
   "GOT.Soundness",
   "GOT.PaperExamples",
   "GOT.ECMA262Example",
+  "GOT.ECMA262ExampleFull",
   "GOTSoundness",
   "GOTTests"
 ]
