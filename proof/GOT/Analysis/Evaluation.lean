@@ -76,6 +76,12 @@ def bindG (av : AbsVal) (ψ : TyProp) : AbsVal :=
 noncomputable def fieldGuard (targets : TargetTys) (G : Guard) (f : Field) : Guard :=
   fun τ => guardLookup targets G (.record [(f, τ)])
 
+/-- The field lookup that uses the known type `τb` of the base record: the base
+    guard is looked up with `{f : τ} ⊓ τb` instead of `{f : τ}`. -/
+noncomputable def fieldGuardIn (targets : TargetTys) (G : Guard) (f : Field)
+    (τb : Ty) : Guard :=
+  fun τ => guardLookup targets G (.inter (.record [(f, τ)]) τb)
+
 noncomputable def recordGuard (targets : TargetTys)
     (fgs : List (Field × Guard)) : Guard := fun τ =>
   fgs.foldr
@@ -86,7 +92,8 @@ noncomputable def evalAbs (Γ : TypingResult) : Expr → Option AbsVal
   | .var x => (Γ.env x).map fun av => bindG av Γ.ψ
   | .fieldAcc e f =>
       (evalAbs Γ e).map fun av =>
-        bindG (.fieldAcc av.1 f, fieldGuard (analysisTargets Γ) av.2 f) Γ.ψ
+        bindG (.fieldAcc av.1 f,
+          fieldGuardIn (analysisTargets Γ) av.2 f (upperTy Γ.ψ av.1)) Γ.ψ
   | .unop _ e =>
       (evalAbs Γ e).map fun _ => bindG ((.ty .top, topG) : AbsVal) Γ.ψ
   | .binop _ e₁ e₂ =>

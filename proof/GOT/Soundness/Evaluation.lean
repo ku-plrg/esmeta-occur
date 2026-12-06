@@ -53,7 +53,8 @@ private theorem evalAbs_denote
           rcases Option.bind_eq_some_iff.mp he with ⟨r, har, hfield⟩
           rcases ih (.addr a) hbase with ⟨av, hava, hd⟩
           refine ⟨bindG (.fieldAcc av.1 f,
-                    fieldGuard (analysisTargets Γ) av.2 f) Γ.ψ, ?_, ?_⟩
+                    fieldGuardIn (analysisTargets Γ) av.2 f
+                      (upperTy Γ.ψ av.1)) Γ.ψ, ?_, ?_⟩
           · simp [evalAbs, hava]
           · exact .fieldAcc hd har hfield
   | unop op e ih =>
@@ -290,13 +291,16 @@ private theorem evalAbs_sound_aux
           rcases Option.bind_eq_some_iff.mp he with ⟨r, ha, hf⟩
           rcases ih (.addr a) hbase with ⟨av, hava, hok⟩
           refine ⟨bindG (.fieldAcc av.1 f,
-                    fieldGuard (analysisTargets Γ) av.2 f) Γ.ψ, ?_, ?_⟩
+                    fieldGuardIn (analysisTargets Γ) av.2 f
+                      (upperTy Γ.ψ av.1)) Γ.ψ, ?_, ?_⟩
           · simp [evalAbs, hava]
           · constructor
             · exact .fieldAcc hok.1 ha hf
             · intro τ hτ
-              exact ⟨fieldGuard_sound η m.heap m.env (analysisTargets Γ)
-                av.2 a r f v hok.2 ha hf τ hτ, hΓ.2.1⟩
+              exact ⟨fieldGuardIn_sound η m.heap m.env (analysisTargets Γ)
+                av.2 a r f v (upperTy Γ.ψ av.1) hok.2 ha hf
+                (upperTy_sound_aux η m.heap m.env Γ.ψ av.1 (.addr a) hok.1 hΓ.2.1)
+                τ hτ, hΓ.2.1⟩
   | unop op e ih =>
       simp only [evalExpr] at he
       rcases Option.bind_eq_some_iff.mp he with ⟨w, hew, he⟩

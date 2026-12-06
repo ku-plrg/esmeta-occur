@@ -355,11 +355,13 @@ theorem evalAbs_sound
       | addr a =>
           rcases Option.bind_eq_some_iff.mp hb with ⟨r, ha, hvf⟩
           rcases ih (.addr a) heb with ⟨av, hava, hden, hG⟩
-          let avf : AbsVal := (.fieldAcc av.1 f, fieldGuard (analysisTargets Γ) av.2 f)
+          let avf : AbsVal := (.fieldAcc av.1 f,
+            fieldGuardIn (analysisTargets Γ) av.2 f (upperTy Γ.ψ av.1))
           refine ⟨bindG avf Γ.ψ, by simp [evalAbs, hava, avf], ?_⟩
           apply bindG_sound
           · exact ⟨ValDenote.fieldAcc hden ha hvf,
-              fieldGuard_sound η m.heap m.env _ av.2 a r f v hG ha hvf⟩
+              fieldGuardIn_sound η m.heap m.env _ av.2 a r f v _ hG ha hvf
+                (upperTy_sound η m.heap m.env Γ.ψ av.1 (.addr a) hden hf.2.1)⟩
           · exact hf.2.1
   | unop op e ih =>
       change (evalExpr m e).bind _ = some v at he

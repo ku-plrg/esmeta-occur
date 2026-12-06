@@ -703,6 +703,44 @@ theorem fieldGuard_sound
   apply guardLookup_sat η h ρ targets G (.addr a) (.record [(f, τT)]) hG
   exact ⟨a, r, rfl, ha, ⟨⟨v, hf, hv⟩, trivial⟩⟩
 
+theorem fieldGuardIn_sound
+    (η : SymValuation) (h : Heap) (ρ : Env) (targets : TargetTys)
+    (G : Guard) (a : Addr) (r : Record) (f : Field) (v : Value) (τb : Ty)
+    (hG : GuardOK η h ρ G (.addr a))
+    (ha : h a = some r) (hf : r f = some v)
+    (hb : gammaTy τb h (.addr a)) :
+    GuardOK η h ρ (fieldGuardIn targets G f τb) v := by
+  intro τT hv
+  apply guardLookup_sat η h ρ targets G (.addr a)
+    (.inter (.record [(f, τT)]) τb) hG
+  exact ⟨⟨a, r, rfl, ha, ⟨⟨v, hf, hv⟩, trivial⟩⟩, hb⟩
+
+/-- The lookup with the base type is at least as precise as the lookup without
+    it: every entry of `fieldGuardIn` implies the same entry of `fieldGuard`. -/
+theorem fieldGuardIn_refines
+    (η : SymValuation) (h : Heap) (ρ : Env) (targets : TargetTys)
+    (G : Guard) (f : Field) (τb τ : Ty)
+    (hs : SatProp η h ρ (fieldGuardIn targets G f τb τ)) :
+    SatProp η h ρ (fieldGuard targets G f τ) := by
+  classical
+  induction targets with
+  | nil => trivial
+  | cons τT rest ih =>
+      simp only [fieldGuardIn, fieldGuard, guardLookup, List.foldr_cons] at hs ih ⊢
+      have hsub : Subty (.record [(f, τ)]) τT →
+          Subty (.inter (.record [(f, τ)]) τb) τT :=
+        fun hsub h' v' hv' => hsub h' v' hv'.1
+      by_cases h₁ : Subty (.record [(f, τ)]) τT
+      · rw [if_pos h₁]
+        rw [if_pos (hsub h₁)] at hs
+        exact ⟨hs.1, ih hs.2⟩
+      · rw [if_neg h₁]
+        by_cases h₂ : Subty (.inter (.record [(f, τ)]) τb) τT
+        · rw [if_pos h₂] at hs
+          exact ih hs.2
+        · rw [if_neg h₂] at hs
+          exact ih hs
+
 theorem recordGuard_sound
     (η : SymValuation) (h : Heap) (ρ : Env) (targets : TargetTys)
     (fgs : List (Field × Guard)) (a : Addr) (r : Record)
