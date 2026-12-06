@@ -312,37 +312,22 @@ private theorem checkGuard_sound_aux
       | num n => trivial
       | str s => trivial
       | bool b =>
+          have hb : typeTest h τ v = b := by
+            simpa [gammaTy] using hT
           cases b with
-          | false => trivial
+          | false =>
+              have hn : ¬ gammaTy τ h v := by
+                intro hv
+                have hh := (typeTest_iff_gammaTy h τ v).mpr hv
+                rw [hb] at hh
+                contradiction
+              apply inferPsi_sound η ⟨h, ρ⟩ e t (.diff (upperTy ψ t) τ) v he ht
+              exact ⟨upperTy_sound η h ρ ψ t v ht hψ, hn⟩
           | true =>
               apply inferPsi_sound η ⟨h, ρ⟩ e t (.inter (upperTy ψ t) τ) v he ht
               constructor
               · exact upperTy_sound η h ρ ψ t v ht hψ
-              · apply (typeTest_iff_gammaTy h τ v).mp
-                simpa [gammaTy] using hT
-  | diff t₁ t₂ =>
-      cases t₁ <;> try trivial
-      case top =>
-        cases t₂ <;> try trivial
-        case lit p =>
-          cases p <;> try trivial
-          case bool b =>
-            cases b with
-            | false => trivial
-            | true =>
-                have htest : typeTest h τ v = false := by
-                  cases heq : typeTest h τ v with
-                  | false => rfl
-                  | true =>
-                      exfalso
-                      exact hT.2 (by simp [gammaTy, heq])
-                have hn : ¬ gammaTy τ h v := by
-                  intro hv
-                  have hh := (typeTest_iff_gammaTy h τ v).mpr hv
-                  rw [htest] at hh
-                  contradiction
-                apply inferPsi_sound η ⟨h, ρ⟩ e t (.diff (upperTy ψ t) τ) v he ht
-                exact ⟨upperTy_sound η h ρ ψ t v ht hψ, hn⟩
+              · exact (typeTest_iff_gammaTy h τ v).mp hb
   | _ => trivial
 
 theorem evalAbs_sound
@@ -495,17 +480,16 @@ theorem refineOp_sound_false
     (η : SymValuation) (h₀ : Heap) (m : Memory) (Γ : TypingResult)
     (e : Expr) (v : Value)
     (hf : FrameOK η h₀ m Γ)
-    (he : evalExpr m e = some v) (hv : ¬ isTrueV v) :
+    (he : evalExpr m e = some v) (hv : isFalseV v) :
     FrameOK η h₀ m (refineOp Γ e false) := by
   rcases evalAbs_sound η h₀ m Γ e v hf he with ⟨av, ha, hden, hG⟩
-  have hkey : gammaTy tyNonTrue m.heap v := by
-    exact ⟨True.intro, by simpa [isTrueV, gammaTy] using hv⟩
-  have hlookup := guardLookup_sound η m.heap m.env (analysisTargets Γ) av.2 tyNonTrue v hG hkey
+  have hkey : gammaTy tyFalse m.heap v := by simpa [tyFalse, gammaTy, isFalseV] using hv
+  have hlookup := guardLookup_sound η m.heap m.env (analysisTargets Γ) av.2 tyFalse v hG hkey
   have hf₁ := refineProp_sound_aux η h₀ m Γ _ hf hlookup
   cases e with
   | var x =>
       simp only [refineOp, ha]
-      apply refineProp_sound_aux η h₀ m _ (.varTy x tyNonTrue) hf₁
+      apply refineProp_sound_aux η h₀ m _ (.varTy x tyFalse) hf₁
       exact ⟨v, he, hkey⟩
   | prim p => simpa [refineOp, ha] using hf₁
   | fieldAcc e f => simpa [refineOp, ha] using hf₁

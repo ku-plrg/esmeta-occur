@@ -73,7 +73,7 @@ private def Γ₃ : TypingResult :=
   { env := fun y => if y = "x" then some (.sym 0, topG) else none
     ψ   := .tt
     eff := botEff
-    targets := [tyTrue, tyNonTrue] }
+    targets := [tyTrue, tyFalse] }
 
 example :
     checkGuard Γ₃.ψ (.var "x") (.sym 0) .num tyTrue
@@ -91,7 +91,7 @@ private def Γ₄ : TypingResult :=
   { env := fun y => if y = "y" then some (.sym 7, GArg) else none
     ψ := .tt
     eff := botEff
-    targets := [tyTrue, tyNonTrue] }
+    targets := [tyTrue, tyFalse] }
 
 example :
     (instantiate ((.sym 0, topG) : AbsVal) Γ₄ botEff [.var "y"]).2 tyTrue

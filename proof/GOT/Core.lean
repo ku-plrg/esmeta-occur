@@ -164,6 +164,7 @@ def bindParams (xs : List Var) (vs : List Value) : Env :=
   fun x => (xs.zip vs).lookup x
 
 def isTrueV (v : Value) : Prop := v = .prim (.bool true)
+def isFalseV (v : Value) : Prop := v = .prim (.bool false)
 
 inductive Step (P : Program) : ConcState → ConcState → Prop where
   | assign {κ : CallCtx} {l : Label} {m : Memory} {x : Var} {e : Expr}
@@ -199,7 +200,7 @@ inductive Step (P : Program) : ConcState → ConcState → Prop where
   | branchF {κ : CallCtx} {l : Label} {m : Memory} {e : Expr}
       {lt lf : Label} {v : Value} :
       P.inst l = some (.branch e lt lf) →
-      evalExpr m e = some v → ¬ isTrueV v →
+      evalExpr m e = some v → isFalseV v →
       Step P (.mk κ l m) (.mk κ lf m)
   | assert {κ : CallCtx} {l : Label} {m : Memory} {e : Expr}
       {v : Value} {l' : Label} :

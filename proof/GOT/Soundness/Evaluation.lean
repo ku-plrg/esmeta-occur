@@ -252,11 +252,7 @@ private theorem checkGuard_sound_aux
     exact ⟨upperTy_sound_aux η m.heap m.env ψ t w ht hψ,
       (typeTest_iff_gammaTy m.heap τ w).mp hb⟩
   · have hb : typeTest m.heap τ w = false := by
-      cases htest : typeTest m.heap τ w with
-      | false => rfl
-      | true =>
-          exfalso
-          exact hT.2 (by simp [gammaTy, htest])
+      simpa [gammaTy] using hT
     apply inferPsi_sound_aux η m e t (.diff (upperTy ψ t) τ) w he ht
     refine ⟨upperTy_sound_aux η m.heap m.env ψ t w ht hψ, ?_⟩
     intro hw

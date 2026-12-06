@@ -201,10 +201,10 @@ theorem then_state_covered :
 
 theorem sub_tt : Subty (.lit (.bool true)) (.lit (.bool true)) := fun _ _ h => h
 
-theorem nsub_nt : ¬ Subty (.lit (.bool true)) tyNonTrue := by
+theorem nsub_nt : ¬ Subty (.lit (.bool true)) tyFalse := by
   intro h
   have := h (fun _ => none) (.prim (.bool true)) rfl
-  simp [gammaTy, tyNonTrue] at this
+  simp [gammaTy, tyFalse] at this
 
 theorem nsub_obj : ¬ Subty (.lit (.bool true)) objectTy := by
   intro h

@@ -28,8 +28,10 @@ variables, field lookups, unary and binary operations, functions, and dynamic
 type checks as expressions; assignments, record allocations, field updates,
 branches, assertions, calls, and returns as instructions. Unary and binary
 operators are uninterpreted, and the analysis approximates their results with
-the top type. The false branch of a conditional uses the target type
-`⊤ ∖ #t` (non-true) following the truthiness of the concrete semantics.
+the top type. As in the paper, a conditional goes to its true branch when the
+condition evaluates to `true`, to its false branch when it evaluates to
+`false`, and is stuck otherwise; the two branches refine with the target
+types `#t` and `#f`.
 
 ## Correspondence to the Paper
 

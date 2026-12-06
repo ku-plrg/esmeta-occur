@@ -47,10 +47,10 @@ def inferPsi (e : Expr) (t : SymTy) (τ : Ty) : TyProp :=
 def topG : Guard := fun _ => .tt
 
 def tyTrue    : Ty := .lit (.bool true)
-def tyNonTrue : Ty := .diff .top (.lit (.bool true))
+def tyFalse   : Ty := .lit (.bool false)
 
 def analysisTargets (Γ : TypingResult) : TargetTys :=
-  tyTrue :: tyNonTrue :: Γ.targets
+  tyTrue :: tyFalse :: Γ.targets
 
 def topEff : Effect := fun _ => some .top
 
@@ -67,7 +67,7 @@ def topAnalysis (targets : TargetTys := []) : AnalysisResult :=
 def checkGuard (ψ : TyProp) (e : Expr) (t : SymTy) (τ : Ty) : Guard := fun τT =>
   match τT with
   | .lit (.bool true) => inferPsi e t (.inter (upperTy ψ t) τ)
-  | .diff .top (.lit (.bool true)) => inferPsi e t (.diff (upperTy ψ t) τ)
+  | .lit (.bool false) => inferPsi e t (.diff (upperTy ψ t) τ)
   | _ => .tt
 
 def bindG (av : AbsVal) (ψ : TyProp) : AbsVal :=
@@ -151,7 +151,7 @@ noncomputable def refineProp (Γ : TypingResult) (ψ' : TyProp) : TypingResult :
 noncomputable def refineOp (Γ : TypingResult) (e : Expr) (b : Bool) : TypingResult :=
   match evalAbs Γ e with
   | some av =>
-      let key := if b then tyTrue else tyNonTrue
+      let key := if b then tyTrue else tyFalse
       let Γ₁ := refineProp Γ (guardLookup (analysisTargets Γ) av.2 key)
       match e with
       | .var x => refineProp Γ₁ (.varTy x key)
